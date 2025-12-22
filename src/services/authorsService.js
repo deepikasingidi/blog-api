@@ -1,39 +1,43 @@
 const { Author, Post } = require("../models");
 
-const createAuthor = async (data) => {
+exports.createAuthor = async (data) => {
   return await Author.create(data);
 };
 
-const getAllAuthors = async () => {
+exports.getAllAuthors = async () => {
   return await Author.findAll();
 };
 
-const getAuthorById = async (id) => {
+exports.getAuthorById = async (id) => {
   return await Author.findByPk(id);
 };
 
-const updateAuthor = async (id, data) => {
+exports.updateAuthor = async (id, data) => {
   const author = await Author.findByPk(id);
-  if (!author) return null;
+  if (!author) {
+    throw new Error("Author not found");
+  }
+
   return await author.update(data);
 };
 
-const deleteAuthor = async (id) => {
+exports.deleteAuthor = async (id) => {
   const author = await Author.findByPk(id);
+  if (!author) {
+    throw new Error("Author not found");
+  }
+
+  await author.destroy(); // cascade delete handled by DB
+};
+
+exports.getAuthorPosts = async (id) => {
+  const author = await Author.findByPk(id, {
+    include: {
+      model: Post,
+      as: "posts"
+    }
+  });
+
   if (!author) return null;
-  await author.destroy();
-  return true;
-};
-
-const getAuthorPosts = async (id) => {
-  return await Post.findAll({ where: { author_id: id } });
-};
-
-module.exports = {
-  createAuthor,
-  getAllAuthors,
-  getAuthorById,
-  updateAuthor,
-  deleteAuthor,
-  getAuthorPosts,
+  return author.posts;
 };

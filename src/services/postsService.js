@@ -1,50 +1,54 @@
 const { Post, Author } = require("../models");
 
-const createPost = async (data) => {
-  const author = await Author.findByPk(data.author_id);
-  if (!author) return null;
+exports.createPost = async (data) => {
+  const author = await Author.findByPk(data.authorId);
+  if (!author) {
+    throw new Error("Invalid authorId");
+  }
+
   return await Post.create(data);
 };
 
-const getAllPosts = async (author_id) => {
-  const where = author_id ? { author_id } : {};
+exports.getAllPosts = async (authorId) => {
+  const where = {};
+  if (authorId) {
+    where.authorId = authorId;
+  }
+
   return await Post.findAll({
     where,
     include: {
       model: Author,
       as: "author",
-      attributes: ["id", "name", "email"],
-    },
+      attributes: ["name", "email"]
+    }
   });
 };
 
-const getPostById = async (id) => {
+exports.getPostById = async (id) => {
   return await Post.findByPk(id, {
     include: {
       model: Author,
       as: "author",
-      attributes: ["id", "name", "email"],
-    },
+      attributes: ["name", "email"]
+    }
   });
 };
 
-const updatePost = async (id, data) => {
+exports.updatePost = async (id, data) => {
   const post = await Post.findByPk(id);
-  if (!post) return null;
+  if (!post) {
+    throw new Error("Post not found");
+  }
+
   return await post.update(data);
 };
 
-const deletePost = async (id) => {
+exports.deletePost = async (id) => {
   const post = await Post.findByPk(id);
-  if (!post) return null;
-  await post.destroy();
-  return true;
-};
+  if (!post) {
+    throw new Error("Post not found");
+  }
 
-module.exports = {
-  createPost,
-  getAllPosts,
-  getPostById,
-  updatePost,
-  deletePost,
+  await post.destroy();
 };
